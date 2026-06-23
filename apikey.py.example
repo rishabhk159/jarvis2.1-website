@@ -1,0 +1,11 @@
+# Paste your OpenRouter API Key here
+OPENROUTER_API_KEY = "YOUR_OPENROUTER_API_KEY_HERE"
+
+# List of models to rotate through if one is overloaded or out of quota
+OPENROUTER_MODELS = [
+    "google/gemini-3.1-flash-lite",
+    "openai/gpt-4o-mini",
+    "anthropic/claude-3-haiku",
+    "meta-llama/llama-3-8b-instruct:free",
+    "mistralai/mistral-7b-instruct:free"
+]

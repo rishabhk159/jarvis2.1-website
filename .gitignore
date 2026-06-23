@@ -1,0 +1,20 @@
+# Secrets
+apikey.py
+
+# Large binaries
+cloudflared.exe
+
+# Subprojects (have their own repository)
+jarvis-mobile/
+Jarvis_Mobile_Submission/
+temp_face_classification/
+
+# Python build / caching
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# OS generated files
+.DS_Store
+Thumbs.db

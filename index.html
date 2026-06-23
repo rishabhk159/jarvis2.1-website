@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="JARVIS - Advanced AI Assistant Interface inspired by Iron Man. Voice, chat, and AI-powered assistance." />
+  <title>J.A.R.V.I.S — AI Assistant</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--             LOADER SCREEN                  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="loaderScreen">
+    <div class="loader-content">
+      <!-- Animated SVG rings -->
+      <svg class="loader-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
+            <feMerge>
+              <feMergeNode in="coloredBlur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Outer ring -->
+        <circle cx="150" cy="150" r="130" class="svg-ring ring-1" filter="url(#glow)" />
+        <!-- Mid ring -->
+        <circle cx="150" cy="150" r="105" class="svg-ring ring-2" filter="url(#glow)" />
+        <!-- Inner ring -->
+        <circle cx="150" cy="150" r="80" class="svg-ring ring-3" filter="url(#glow)" />
+        <!-- Arc decorations -->
+        <path d="M 150 20 A 130 130 0 0 1 280 150" class="svg-arc arc-1" filter="url(#glow)" />
+        <path d="M 20 150 A 130 130 0 0 1 150 280" class="svg-arc arc-2" filter="url(#glow)" />
+        <path d="M 150 45 A 105 105 0 0 1 255 150" class="svg-arc arc-3" filter="url(#glow)" />
+        <!-- Core dot -->
+        <circle cx="150" cy="150" r="10" class="svg-core" filter="url(#glow)" />
+        <!-- Tick marks -->
+        <g class="tick-marks">
+          <line x1="150" y1="18" x2="150" y2="30" class="tick" />
+          <line x1="150" y1="270" x2="150" y2="282" class="tick" />
+          <line x1="18" y1="150" x2="30" y2="150" class="tick" />
+          <line x1="270" y1="150" x2="282" y2="150" class="tick" />
+        </g>
+        <!-- Hexagon markers -->
+        <polygon points="150,30 160,48 140,48" class="svg-triangle t1" />
+        <polygon points="150,272 160,254 140,254" class="svg-triangle t2" />
+      </svg>
+
+      <div class="loader-text-wrapper">
+        <div id="loaderText" class="loader-init-text">Initializing J.A.R.V.I.S</div>
+        <div class="loader-sub-text">
+          <span class="typing-dots">
+            <span>.</span><span>.</span><span>.</span>
+          </span>
+        </div>
+        <div class="loader-progress-bar">
+          <div class="loader-progress-fill" id="progressFill"></div>
+        </div>
+        <div class="loader-status" id="loaderStatus">Loading core systems...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--         FACE AUTH SCREEN                   -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="authScreen" class="hidden">
+    <div class="auth-content">
+      <div class="auth-label">BIOMETRIC VERIFICATION</div>
+      <!-- Lottie face scan -->
+      <div class="lottie-wrapper" id="lottieContainer">
+        <div class="face-scan-box">
+          <div class="scan-frame">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="scan-line" id="scanLine"></div>
+            <div class="scan-face-icon">
+              <i class="fas fa-user-circle"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-status" id="authStatus">Scanning facial geometry...</div>
+
+      <!-- Success overlay -->
+      <div class="auth-success hidden" id="authSuccess">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="success-text">Identity Verified</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--           GREETING SCREEN                  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="greetScreen" class="hidden">
+    <div class="greet-content">
+      <div class="greet-title" id="greetTitle"></div>
+      <div class="greet-sub">J.A.R.V.I.S Online — All systems nominal</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--            MAIN INTERFACE                  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="mainInterface" class="hidden">
+
+    <!-- HUD Header -->
+    <header class="hud-header" id="hudHeader">
+      <div class="hud-logo">
+        <span class="hud-logo-ring"></span>
+        <span class="hud-logo-text">J.A.R.V.I.S</span>
+      </div>
+      <div class="hud-info">
+        <span class="hud-item" id="hudTime">--:--:--</span>
+        <span class="hud-separator">|</span>
+        <span class="hud-item" id="hudDate">--/--/----</span>
+        <span class="hud-separator">|</span>
+        <span class="hud-item hud-status">ONLINE</span>
+      </div>
+      <div class="hud-controls">
+        <span id="backendStatus" class="hud-item"
+          style="font-size:0.65rem;letter-spacing:2px;color:#ff4466;text-shadow:0 0 8px #ff4466;">BACKEND:
+          OFFLINE</span>
+        <button class="hud-btn" id="stopJarvisBtn" title="Stop Jarvis Speaking" style="color:#ff6644;">
+          <i class="fas fa-stop-circle"></i>
+        </button>
+        <button class="hud-btn" id="learnBtn" title="Knowledge Base">
+          <i class="fas fa-brain"></i>
+        </button>
+        <button class="hud-btn" id="settingsBtn" title="Settings"><i class="fas fa-cog"></i></button>
+        <button class="hud-btn" id="themeBtn" title="Toggle Theme"><i class="fas fa-palette"></i></button>
+      </div>
+    </header>
+
+    <!-- Background Canvas (particle sphere) -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- ── MAIN CENTRAL AREA ── -->
+    <div class="main-center" id="mainCenter">
+
+      <!-- AI Core orb -->
+      <div class="ai-core-wrapper" id="aiCoreWrapper">
+        <div class="ai-core">
+          <div class="blob blob-1"></div>
+          <div class="blob blob-2"></div>
+          <div class="blob blob-3"></div>
+          <div class="core-inner">
+            <div class="core-ring cr1"></div>
+            <div class="core-ring cr2"></div>
+            <div class="core-ring cr3"></div>
+            <div class="core-center-dot"></div>
+          </div>
+        </div>
+        <div class="ai-core-pulse-ring pr1"></div>
+        <div class="ai-core-pulse-ring pr2"></div>
+      </div>
+
+      <!-- Ask Me Anything text -->
+      <div class="ask-text" id="askText">Ask Me Anything</div>
+      <div class="ask-sub">Powered by Rishabh · Voice & Text Enabled</div>
+    </div>
+
+    <!-- ── VOICE / SIRI WAVE MODE ── -->
+    <div id="voiceMode" class="hidden">
+      <div class="voice-mode-content">
+        <div class="voice-avatar">
+          <div class="voice-ring vr1"></div>
+          <div class="voice-ring vr2"></div>
+          <div class="voice-ring vr3"></div>
+          <i class="fas fa-microphone voice-mic-icon"></i>
+        </div>
+        <div class="voice-status" id="voiceStatus">Listening...</div>
+        <canvas id="siriCanvas"></canvas>
+        <button class="voice-stop-btn" id="voiceStopBtn">
+          <i class="fas fa-stop"></i> Stop
+        </button>
+      </div>
+    </div>
+
+    <!-- ── CHAT PANEL ── -->
+    <div id="chatPanel" class="hidden">
+      <div class="chat-header">
+        <span><i class="fas fa-comments"></i> JARVIS Chat</span>
+        <button class="chat-close-btn" id="chatCloseBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg assistant">
+          <div class="chat-bubble">
+            <i class="fas fa-robot"></i> Hello Boss. How can I assist you today?
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QUICK COMMAND CHIPS ── -->
+    <div class="quick-chips" id="quickChips">
+      <button class="quick-cmd chip" data-cmd="what time is it"><i class="fas fa-clock"></i> Time</button>
+      <button class="quick-cmd chip" data-cmd="system condition"><i class="fas fa-microchip"></i> System</button>
+      <button class="quick-cmd chip" data-cmd="open youtube"><i class="fab fa-youtube"></i> YouTube</button>
+      <button class="quick-cmd chip" data-cmd="open calculator"><i class="fas fa-calculator"></i> Calc</button>
+      <button class="quick-cmd chip" data-cmd="how do i look"><i class="fas fa-camera"></i> Emotion</button>
+      <button class="quick-cmd chip" data-cmd="my schedule"><i class="fas fa-calendar"></i> Schedule</button>
+    </div>
+
+    <!-- ── INPUT SECTION ── -->
+    <div class="input-section" id="inputSection">
+      <div class="input-wrapper">
+        <input type="text" id="userInput" class="jarvis-input" placeholder="Ask me anything..." autocomplete="off"
+          spellcheck="false" />
+        <div class="input-glow"></div>
+      </div>
+      <div class="control-buttons">
+        <button class="ctrl-btn mic-btn" id="micBtn" title="Voice Input">
+          <i class="fas fa-microphone"></i>
+        </button>
+        <button class="ctrl-btn continuous-btn" id="continuousBtn" title="Enable Continuous Listening">
+          <i class="fas fa-headphones"></i>
+        </button>
+        <button class="ctrl-btn chat-btn" id="chatBtn" title="Open Chat">
+          <i class="fas fa-comments"></i>
+        </button>
+        <button class="ctrl-btn send-btn hidden" id="sendBtn" title="Send">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+        <button class="ctrl-btn learn-ctrl-btn" id="learnCtrlBtn" title="Teach Jarvis"
+          onclick="JarvisController.openLearn()">
+          <i class="fas fa-brain"></i>
+        </button>
+        <button class="ctrl-btn settings-ctrl-btn" id="settingsCtrlBtn" title="Settings">
+          <i class="fas fa-sliders-h"></i>
+        </button>
+        <button class="ctrl-btn news-guard-btn" id="newsGuardBtn" title="News Guard" onclick="JarvisController.openNewsGuard()">
+          <i class="fas fa-shield-alt"></i>
+        </button>
+        <button class="ctrl-btn automation-btn" id="automationBtn" title="Smart Task Automation" onclick="JarvisController.openAutomation()">
+          <i class="fas fa-bolt"></i>
+        </button>
+        <button class="ctrl-btn messaging-btn" id="messagingBtn" title="Messaging Automation" onclick="JarvisController.openMessaging()">
+          <i class="fab fa-whatsapp"></i>
+        </button>
+        <button class="ctrl-btn email-btn" id="emailBtn" title="Email Automation" onclick="JarvisController.openEmail()">
+          <i class="fas fa-envelope"></i>
+        </button>
+        <button class="ctrl-btn scheduler-btn" id="schedulerBtn" title="Master Task Scheduler" onclick="JarvisController.openScheduler()">
+          <i class="fas fa-tasks"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── LEARN / KNOWLEDGE PANEL ── -->
+    <div id="learnPanel" class="hidden">
+      <div class="learn-content">
+        <div class="learn-header">
+          <span><i class="fas fa-brain"></i> Jarvis Knowledge Base</span>
+          <button id="learnCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="learn-body">
+          <div class="learn-teach-section">
+            <p class="learn-intro">Teach Jarvis a new fact.</p>
+            <input type="text" id="learnQuestion" class="learn-input"
+              placeholder="Question (e.g. What is my dog's name?)" autocomplete="off" />
+            <textarea id="learnAnswer" class="learn-textarea" placeholder="Answer (e.g. His name is Bruno)"
+              rows="3"></textarea>
+            <div class="learn-actions">
+              <button class="learn-submit-btn" id="learnSubmitBtn"><i class="fas fa-plus-circle"></i> Teach
+                Jarvis</button>
+              <span id="learnStatus" class="learn-status"></span>
+            </div>
+          </div>
+          <div class="learn-list-section">
+            <div class="learn-list-title"><i class="fas fa-database"></i> What Jarvis Knows</div>
+            <div id="learnedList" class="learned-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS PANEL ── -->
+    <div id="settingsPanel" class="hidden">
+      <div class="settings-content">
+        <div class="settings-header">
+          <span><i class="fas fa-cog"></i> System Settings</span>
+          <button id="settingsCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="settings-body">
+          <div class="setting-item">
+            <label>Voice Mode</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="voiceToggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label>Particle Globe</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="particleToggle" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label>Neon Intensity</label>
+            <input type="range" id="neonSlider" min="1" max="10" value="7" class="neon-range" />
+          </div>
+          <div class="setting-item">
+            <label>AI Color Theme</label>
+            <div class="color-picks">
+              <span class="color-pick active" data-color="blue" style="background:#00d4ff"></span>
+              <span class="color-pick" data-color="green" style="background:#00ff88"></span>
+              <span class="color-pick" data-color="purple" style="background:#bf00ff"></span>
+              <span class="color-pick" data-color="orange" style="background:#ff8c00"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NEWS GUARD PANEL ── -->
+    <div id="newsGuardPanel" class="hidden">
+      <div class="news-guard-content">
+        <div class="news-guard-header">
+          <span><i class="fas fa-shield-alt"></i> JARVIS News Guard</span>
+          <button id="newsGuardCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="news-guard-body">
+          <div class="news-input-section">
+            <p class="news-intro">Analyze news for credibility & truthfulness.</p>
+            <div class="input-group mb-3">
+              <span class="input-group-text"><i class="fas fa-link"></i></span>
+              <input type="text" id="newsUrl" class="learn-input mb-0" placeholder="Paste news article URL here..." />
+            </div>
+            <p class="text-center my-2" style="font-size: 0.7rem; opacity: 0.5;">OR PASTE TEXT BELOW</p>
+            <textarea id="newsText" class="learn-textarea" placeholder="Paste full article text here..." rows="4"></textarea>
+            <div class="news-actions">
+              <button class="news-verify-btn" id="verifyNewsBtn">
+                <i class="fas fa-search"></i> START SCAN
+              </button>
+            </div>
+          </div>
+          
+          <!-- Results Section (hidden by default) -->
+          <div id="newsResultArea" class="news-result-area hidden">
+            <div class="result-top">
+              <div class="result-gauge-wrapper">
+                <div class="gauge-container">
+                  <svg class="gauge-svg" viewBox="0 0 100 100">
+                    <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                    <circle class="gauge-fill" id="newsGaugeFill" cx="50" cy="50" r="45" style="stroke-dashoffset: 283;"></circle>
+                  </svg>
+                  <div class="gauge-text">
+                    <span id="newsScore">0%</span>
+                    <label>CREDIBILITY</label>
+                  </div>
+                </div>
+              </div>
+              <div class="result-verdict">
+                <div id="verdictBadge" class="verdict-badge">VERIFYING...</div>
+                <div id="newsTitle" class="news-article-title">Article Title</div>
+              </div>
+            </div>
+            
+            <div class="result-details">
+              <div class="detail-box">
+                <h6><i class="fas fa-info-circle"></i> JARVIS Analysis</h6>
+                <p id="newsExplanation" class="news-explanation">Waiting for analysis...</p>
+              </div>
+              <div class="detail-box">
+                <h6><i class="fas fa-exclamation-triangle"></i> Red Flags Detected</h6>
+                <ul id="newsFlags" class="news-flags">
+                  <li>No flags detected yet.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SMART TASK AUTOMATION PANEL ── -->
+    <div id="automationPanel" class="hidden">
+      <div class="automation-content">
+        <div class="automation-header">
+          <span><i class="fas fa-bolt"></i> Smart Task Automation</span>
+          <button id="automationCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="automation-body">
+          <p class="automation-intro">Trigger complex routines with a single command.</p>
+          
+          <div class="automation-input-wrapper">
+            <input type="text" id="automationInput" class="learn-input mb-0" placeholder="Type a command (e.g. Start my coding setup)..." />
+            <button id="runAutomationBtn" class="automation-run-btn"><i class="fas fa-play"></i></button>
+          </div>
+
+          <div class="quick-routines">
+            <h6><i class="fas fa-star"></i> Quick Routines</h6>
+            <div class="routine-grid">
+              <button class="routine-chip" data-routine="coding_setup">
+                <i class="fas fa-code"></i>
+                <span>Coding Setup</span>
+              </button>
+              <button class="routine-chip" data-routine="research_mode">
+                <i class="fas fa-search"></i>
+                <span>Research Mode</span>
+              </button>
+              <button class="routine-chip" data-routine="entertainment">
+                <i class="fas fa-play-circle"></i>
+                <span>Entertainment</span>
+              </button>
+              <button class="routine-chip" data-routine="system_cleanup">
+                <i class="fas fa-broom"></i>
+                <span>Cleanup</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="automation-logs-wrapper">
+            <h6><i class="fas fa-terminal"></i> Execution Logs</h6>
+            <div id="automationLogs" class="automation-logs">
+              <div class="log-entry system">Waiting for command...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WHATSAPP MESSAGING PANEL ── -->
+    <div id="messagingPanel" class="hidden">
+      <div class="messaging-content">
+        <div class="messaging-header">
+          <span><i class="fab fa-whatsapp"></i> JARVIS Messaging Hub</span>
+          <button id="messagingCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="messaging-body">
+          <div class="messaging-top">
+            <div class="contact-selector">
+              <label><i class="fas fa-address-book"></i> Select Contact</label>
+              <div class="flex-row gap-2">
+                <select id="contactSelect" class="messaging-select flex-grow">
+                  <option value="">-- Choose Contact --</option>
+                  <option value="custom">Custom Number...</option>
+                </select>
+                <button id="deleteContactBtn" class="msg-btn delete-btn hidden" title="Delete Contact"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+
+            <div id="customNumberArea" class="hidden mt-2">
+              <input type="text" id="customNumber" class="learn-input mb-0" placeholder="Enter phone number (with country code)..." />
+            </div>
+
+            <div class="add-contact-section mt-3">
+              <h6><i class="fas fa-user-plus"></i> Add New Contact</h6>
+              <div class="flex-column gap-2 mt-2">
+                <input type="text" id="newContactName" class="learn-input mb-0" placeholder="Contact Name" />
+                <input type="text" id="newContactPhone" class="learn-input mb-0" placeholder="Phone (e.g. +91...)" />
+                <button id="saveContactBtn" class="msg-btn save-now w-full mt-1"><i class="fas fa-save"></i> Save Contact</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="message-composer mt-3">
+            <label><i class="fas fa-pen-nib"></i> Message</label>
+            <textarea id="messageBody" class="learn-textarea" placeholder="Type your message here..." rows="3"></textarea>
+            
+            <div class="messaging-options mt-2">
+              <div class="schedule-input">
+                <label><i class="fas fa-clock"></i> Schedule Time</label>
+                <input type="datetime-local" id="scheduleTime" class="messaging-date-input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="messaging-actions mt-3">
+            <button class="msg-btn send-now" id="sendMsgNow"><i class="fas fa-paper-plane"></i> Send Now</button>
+            <button class="msg-btn schedule-msg" id="scheduleMsgBtn"><i class="fas fa-calendar-plus"></i> Schedule</button>
+          </div>
+
+          <div class="scheduled-list-wrapper mt-4">
+            <h6><i class="fas fa-list-ul"></i> Pending & Recent Messages</h6>
+            <div id="scheduledMessagesList" class="scheduled-list">
+              <div class="msg-empty">No messages scheduled.</div>
+            </div>
+          </div>
+
+          <div class="auto-reply-section mt-3">
+            <div class="setting-item p-0">
+              <label><i class="fas fa-reply-all"></i> Auto-Reply Simulation</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoReplyToggle" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <p class="text-muted" style="font-size: 0.65rem;">Automatically simulate replies for testing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EMAIL AUTOMATION PANEL ── -->
+    <div id="emailPanel" class="hidden">
+      <div class="email-content">
+        <div class="email-header">
+          <span><i class="fas fa-envelope"></i> JARVIS Neural Mail</span>
+          <button id="emailCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="email-body">
+          <p class="email-intro">Secure encrypted channel for external communication.</p>
+          
+          <div class="email-form">
+            <div class="form-group mb-3">
+              <label><i class="fas fa-at"></i> Recipient</label>
+              <input type="email" id="emailTo" class="learn-input mb-0" placeholder="recipient@example.com" />
+            </div>
+            <div class="form-group mb-3">
+              <label><i class="fas fa-heading"></i> Subject</label>
+              <input type="text" id="emailSubject" class="learn-input mb-0" placeholder="Project Alpha Update" />
+            </div>
+            <div class="form-group mb-3">
+              <label><i class="fas fa-align-left"></i> Message</label>
+              <textarea id="emailMessage" class="learn-textarea" placeholder="Identify yourself and state your purpose..." rows="4"></textarea>
+            </div>
+            
+            <button class="email-send-btn" id="sendEmailBtn">
+              <i class="fas fa-paper-plane"></i> DISPATCH MAIL
+            </button>
+          </div>
+
+          <div class="email-status-area mt-4">
+            <h6><i class="fas fa-history"></i> Transmission Logs</h6>
+            <div id="emailLogs" class="email-logs">
+              <div class="log-entry system">Mail server standby...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MASTER TASK SCHEDULER PANEL ── -->
+    <div id="schedulerPanel" class="hidden">
+      <div class="scheduler-content">
+        <div class="scheduler-header">
+          <span><i class="fas fa-clock"></i> Master Task Scheduler</span>
+          <button id="schedulerCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="scheduler-body">
+          <div class="scheduler-stats">
+            <div class="stat-box">
+              <span id="pendingCount">0</span>
+              <label>Pending</label>
+            </div>
+            <div class="stat-box">
+              <span id="completedCount">0</span>
+              <label>Executed</label>
+            </div>
+            <div class="stat-box">
+              <span id="activeEngineStatus" style="color: #00ff88;">ACTIVE</span>
+              <label>Engine</label>
+            </div>
+          </div>
+
+          <div class="scheduler-list-section mt-4">
+            <div class="list-header">
+              <h6><i class="fas fa-stream"></i> Scheduled Task Queue</h6>
+              <button class="clear-history-btn" id="clearSchedulerBtn"><i class="fas fa-trash-alt"></i> Clear History</button>
+            </div>
+            <div id="masterTaskList" class="master-task-list">
+              <div class="msg-empty">No tasks scheduled in the neural queue.</div>
+            </div>
+          </div>
+
+          <div class="scheduler-info mt-4">
+            <p><i class="fas fa-info-circle"></i> Tasks are executed automatically by the JARVIS background engine even if this panel is closed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GLOBAL SYSTEM LOGS (Persistent HUD Element) ── -->
+    <div id="systemLogs" class="system-logs-container">
+      <div class="logs-header">
+        <span><i class="fas fa-terminal"></i> SYSTEM_ACTIVITY_LOG</span>
+        <span class="logs-status-dot"></span>
+      </div>
+      <div id="logsTerminal" class="logs-terminal">
+        <div class="terminal-line init">System initialized. Neural link established.</div>
+      </div>
+    </div>
+
+    <!-- Corner HUD decorations -->
+    <div class="hud-corner hc-tl"><span></span><span></span></div>
+    <div class="hud-corner hc-tr"><span></span><span></span></div>
+    <div class="hud-corner hc-bl"><span></span><span></span></div>
+    <div class="hud-corner hc-br"><span></span><span></span></div>
+
+    <!-- Scan lines overlay -->
+    <div class="scan-overlay"></div>
+
+  </div><!-- /mainInterface -->
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- SiriWave via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/siriwave@latest/dist/siriwave.umd.min.js"></script>
+
+    <!-- HUD grid overlay -->
+    <div class="hud-grid-overlay"></div>
+
+    <!-- Custom Scripts -->
+    <script src="script.js"></script>
+  <script src="controller.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>
